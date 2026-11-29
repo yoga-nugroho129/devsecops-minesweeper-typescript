@@ -171,6 +171,7 @@ pipeline {
                 ]) {
                     sh '''
                         set -eu
+                        set -x
 
                         export GIT_SSH_COMMAND="ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 
@@ -189,7 +190,7 @@ pipeline {
                         git config user.email "jenkins@localhost"
 
                         sed -i \
-                            "s|image: docker.io/yoganugroho129/devsecops-minesweeper:.*|image: docker.io/yoganugroho129/devsecops-minesweeper:${BUILD_NUMBER}|" \
+                            "s|image: docker.io/yoganugroho129/devsecops-minesweeper:.*|image: docker.io/yoganugroho129/devsecops-minesweeper:$BUILD_NUMBER|" \
                             kubernetes/minesweeper/deployment.yaml
 
                         git diff
