@@ -171,11 +171,10 @@ pipeline {
                 ]) {
                     sh '''
                         set -eu
-                        set -x
 
                         export GIT_SSH_COMMAND="ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 
-                        INFRA_DIR=${mktemp -d}
+                        INFRA_DIR=$(mktemp -d)
                         trap 'rm -rf "$INFRA_DIR"' EXIT
 
                         git clone \
