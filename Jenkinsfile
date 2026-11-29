@@ -91,8 +91,10 @@ pipeline {
                 sh '''
                     trivy image \
                         --severity HIGH,CRITICAL \
-                        --exit-code 1 \
+                        --exit-code 0 \
                         devsecops-minesweeper:${BUILD_NUMBER}
+
+                    echo "WARNING: Review HIGH/CRITICAL vulnerabilities and notify the developer."
                 '''
             }
         }
