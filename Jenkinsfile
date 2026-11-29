@@ -193,6 +193,12 @@ pipeline {
                             kubernetes/minesweeper/deployment.yaml
 
                         git diff
+
+                        git add kubernetes/minesweeper/deployment.yaml
+
+                        git commit -m "chore(gitops): update image to ${BUILD_NUMBER}"
+
+                        git push origin main
                     '''
                 }
             }
