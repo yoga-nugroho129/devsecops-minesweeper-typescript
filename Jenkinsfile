@@ -136,5 +136,26 @@ pipeline {
                 }
             }
         }
+
+        stage('Test Infrastructure SSH') {
+            steps {
+                withCredentials([
+                    sshUserPrivateKey(
+                        credentialsId: 'github-infrastructure-ssh',
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USERNAME'
+                    )
+                ]) {
+                    sh '''
+                        set -eu
+
+                        export GIT_SSH_COMMAND="ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+
+                        git ls-remote \
+                            git@github.com:yoga-nugroho129/devsecops-minesweeper-infrastructure.git
+                    '''
+                }
+            }
+        }
     }
 }
