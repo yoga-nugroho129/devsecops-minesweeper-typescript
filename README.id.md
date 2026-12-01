@@ -1,16 +1,16 @@
-# 💣 Modern Minesweeper — Kubernetes DevSecOps Project
+# 💣 Modern Minesweeper — Repository Aplikasi DevSecOps
 
 <p align="center">
   <a href="./README.md">English</a> | <strong>Bahasa Indonesia</strong>
 </p>
 
 <p align="center">
-  <img src="./assets/preview.png" alt="Preview Minesweeper Modern" width="650" style="border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);" />
+  <img src="./assets/preview.png" alt="Minesweeper Modern Preview" width="650" style="border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);" />
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Project-Application%20Repo-blue?style=flat-square" alt="Project" />
-  <img src="https://img.shields.io/badge/Architecture-GitOps%20Dual--Repo-purple?style=flat-square" alt="Architecture" />
+  <img src="https://img.shields.io/badge/Architecture-Two--Repo%20GitOps-purple?style=flat-square" alt="Architecture" />
   <img src="https://img.shields.io/badge/Orchestrator-K3s%20Kubernetes-326ce5?logo=kubernetes&style=flat-square" alt="Kubernetes" />
   <img src="https://img.shields.io/badge/GitOps-Argo%20CD-ef6b48?logo=argo&style=flat-square" alt="Argo CD" />
   <img src="https://img.shields.io/badge/CI%2FCD-Jenkins-d33833?logo=jenkins&style=flat-square" alt="Jenkins" />
@@ -20,174 +20,140 @@
   <img src="https://img.shields.io/badge/TailwindCSS-3.4-38bdf8?logo=tailwindcss&style=flat-square" alt="Tailwind" />
   <img src="https://img.shields.io/badge/Docker-Multi--Stage-2496ed?logo=docker&style=flat-square" alt="Docker" />
   <img src="https://img.shields.io/badge/Nginx-Alpine-009639?logo=nginx&style=flat-square" alt="Nginx" />
-  <img src="https://img.shields.io/badge/Vitest-52%20Passed-green?logo=vitest&style=flat-square" alt="Vitest" />
+  <img src="https://img.shields.io/badge/Tests-Vitest-6e9f18?logo=vitest&style=flat-square" alt="Vitest" />
 </p>
+
+> **Repository Infrastruktur:** [`yoga-nugroho129/devsecops-minesweeper-infrastructure`](https://github.com/yoga-nugroho129/devsecops-minesweeper-infrastructure)
 
 ---
 
 ## 📌 Ringkasan Project
 
-Repositori ini berisi source code frontend dan konfigurasi CI pipeline untuk setup **Kubernetes DevSecOps** multi-node.
+Repository ini menyimpan **source code aplikasi, automated testing, konfigurasi containerization, dan pipeline CI/CD Jenkins** untuk project portfolio **DevSecOps Minesweeper**.
 
-Aplikasi di dalamnya adalah game Minesweeper modern berbasis React 18, TypeScript, dan Tailwind CSS. Aplikasi ini bukan sekadar game biasa, melainkan digunakan sebagai frontend riil untuk menguji seluruh alur deployment: automated testing, code quality & SAST, scanning keamanan container, deployment berbasis GitOps, hingga monitoring di cluster Kubernetes.
-
----
-
-## 📂 Setup GitOps Dua Repository
-
-Project ini menggunakan pendekatan GitOps dengan memisahkan repository aplikasi dari repository infrastructure & manifest:
-
-```text
-┌────────────────────────────────────────────────────────────────────────┐
-│                        MODEL GITOPS DUA REPOSITORY                     │
-├──────────────────────────────────┬─────────────────────────────────────┤
-│ 📦 1. REPOSITORY APLIKASI (INI)  │ ⚙️ 2. REPO INFRASTRUCTURE (TERPISAH)│
-├──────────────────────────────────┼─────────────────────────────────────┤
-│ • Source code React + TypeScript │ • Script Terraform (Setup VPS)      │
-│ • Unit test & coverage (Vitest)  │ • Playbook Ansible (Setup Server)   │
-│ • Dockerfile (Multi-stage build) │ • Instalasi cluster K3s             │
-│ • Konfigurasi Nginx & SPA routing│ • Manifest YAML Kubernetes          │
-│ • Jenkinsfile (CI pipeline)      │ • Konfigurasi aplikasi Argo CD      │
-│ • Scanning SonarQube & Trivy     │ • Konfigurasi Prometheus & Grafana  │
-└──────────────────────────────────┴─────────────────────────────────────┘
-```
-
-- **Repository Aplikasi (`devsecops-minesweeper-typescript` — *Repository Ini*)**:  
-  Fokus pada pengembangan aplikasi, unit testing, packaging container Docker, security scan, dan push image terversi (dengan tag Git commit SHA) ke Docker Hub.
-- **Repository Infrastructure & GitOps (`devops-infrastructure` — *Repository Terpisah*)**:  
-  Fokus pada provisioning VPS dengan Terraform, manajemen konfigurasi server dengan Ansible, manifest Kubernetes (`Deployment`, `Service`, `Ingress`), dan otomatisasi sinkronisasi via Argo CD.
+Aplikasi ini adalah game web Minesweeper modern yang responsif berbasis **React 18, TypeScript, Vite, dan Tailwind CSS**. Selain berfungsi sebagai aplikasi frontend, repository ini menjadi workload utama untuk mempraktikkan workflow DevSecOps end-to-end: automated testing beserta coverage, static code analysis (SAST), multi-stage container build, vulnerability scanning, deployment berbasis GitOps ke Kubernetes, dan monitoring infrastruktur.
 
 ---
 
-## 🏗️ Topologi 3 Node VPS
+## 📂 Arsitektur Dua Repository
 
-Project ini berjalan di atas 3 VPS (masing-masing 2 vCPU, 4GB RAM, 60GB SSD dengan OS Ubuntu 24.04 LTS):
+Project memisahkan source code aplikasi dari konfigurasi infrastruktur dan desired state deployment ke dalam dua repository GitHub yang independen:
 
-| Node | Role | Spesifikasi | Service & Tools Terpasang |
-| :--- | :--- | :--- | :--- |
-| **VPS 1** | **CI/CD Management** | 2 vCPU · 4 GB RAM | Jenkins, SonarQube + PostgreSQL, Trivy, Docker Engine |
-| **VPS 2** | **K8s Control Plane** | 2 vCPU · 4 GB RAM | K3s Server, Kubernetes API Server, Scheduler, Controller Manager, Argo CD |
-| **VPS 3** | **K8s Worker Node** | 2 vCPU · 4 GB RAM | K3s Agent, Pod Minesweeper (Nginx), Prometheus, Grafana, Node Exporter |
+| Repository | Fungsi | Isi Utama |
+| :--- | :--- | :--- |
+| **`devsecops-minesweeper-typescript`** *(repository ini)* | Source code aplikasi & pipeline CI | Source React + TypeScript, unit test Vitest, `Dockerfile`, `nginx/default.conf`, `sonar-project.properties`, `Jenkinsfile` |
+| [**`devsecops-minesweeper-infrastructure`**](https://github.com/yoga-nugroho129/devsecops-minesweeper-infrastructure) | Infrastruktur & desired state GitOps | Ansible playbooks, CI Compose (SonarQube + PostgreSQL), Kubernetes manifests (`kubernetes/minesweeper/`), monitoring Prometheus/Grafana |
 
 ---
 
-## 🔄 Alur CI/CD & GitOps
+## 🏗️ Topologi 3 VPS
+
+Ekosistem DevSecOps berjalan di atas **3 node VPS** (masing-masing **2 vCPU**, **4 GB RAM**, **60 GB storage**, **Ubuntu 24.04.5 LTS**):
+
+| Node / Alias | Peran | Layanan & Tools |
+| :--- | :--- | :--- |
+| **`vps1-cicd`** | CI/CD Server | Jenkins (native + Docker Agent Plugin), Docker Engine, SonarQube + PostgreSQL (Docker Compose), Trivy |
+| **`vps2-control`** | Kubernetes Control Plane | K3s Server, Argo CD, Monitoring Stack (`kube-prometheus-stack`) |
+| **`vps3-worker`** | Kubernetes Worker | K3s Agent, Pod Minesweeper (3 replicas), Node Exporter |
+
+---
+
+## 🔄 Pipeline CI/CD & GitOps (`Jenkinsfile`)
+
+Setiap push ke GitHub memicu Jenkins Declarative Pipeline melalui **GitHub Webhook** (tanpa Poll SCM). Jenkins tidak menjalankan `kubectl apply` secara langsung—melainkan memperbarui image tag di Infrastructure Repository, lalu **Argo CD** menyinkronkan perubahan ke cluster K3s.
 
 ```mermaid
 flowchart LR
-  subgraph AppRepo["📦 Repository Aplikasi (Repo Ini)"]
-    Dev["Developer Push"] --> Git["GitHub Repository"]
+  subgraph AppRepo["📦 Application Repo (Repository Ini)"]
+    Dev["Developer Push"] --> Git["GitHub Webhook"]
   end
 
-  subgraph CIServer["🛠️ VPS 1: Server CI/CD (Jenkins)"]
-    Git -->|"GitHub Webhook"| Jenkins["Jenkins Pipeline"]
-    Jenkins --> Test["1. Unit Tests (Vitest)"]
-    Test --> SAST["2. Kualitas Kode & SAST (SonarQube)"]
-    SAST --> Build["3. Multi-Stage Docker Build"]
-    Build --> Scan["4. Vulnerability Scan (Trivy)"]
-    Scan --> Push["5. Push Image dengan Tag Git SHA"]
+  subgraph CIServer["🛠️ VPS 1: Jenkins Pipeline"]
+    Git --> Checkout["1. Checkout"]
+    Checkout --> Deps["2. npm ci (Docker Agent)"]
+    Deps --> Test["3. Vitest & Coverage"]
+    Test --> Build["4. tsc && vite build"]
+    Build --> Sonar["5. SonarQube SAST & Quality Gate"]
+    Sonar --> DockerBuild["6. Docker Build (linux/amd64)"]
+    DockerBuild --> Trivy["7. Trivy Scan (HIGH/CRITICAL)"]
+    Trivy --> Push["8. Push Image (:BUILD_NUMBER & :latest)"]
   end
 
-  subgraph Registry["🐳 Container Registry"]
-    Push --> Reg[("Docker Hub")]
-  end
-
-  subgraph GitOpsRepo["⚙️ Repository Infrastructure & GitOps"]
-    Push -->|"Update tag image otomatis"| Manifests["Manifest Kubernetes<br/>(deployment.yaml)"]
-  end
-
-  subgraph K8sCluster["☸️ VPS 2 & 3: Kubernetes (K3s)"]
-    Manifests -->|"Sync Perubahan"| Argo["Argo CD"]
-    Argo -->|"Deploy / Reconcile"| App["Pod Frontend<br/>(Nginx Alpine)"]
-    Reg -.->|"Pull Image"| App
-    Prom["Prometheus & Grafana"] -.->|"Scrape Metrik"| App
+  subgraph GitOps["⚙️ Infrastructure Repo & Argo CD"]
+    Push --> UpdateTag["9. Update Image Tag di deployment.yaml"]
+    UpdateTag --> Argo["10. Argo CD Automatic Sync (prune & selfHeal)"]
+    Argo --> K3s["☸️ K3s Cluster (3 Replicas + Traefik Ingress)"]
   end
 ```
 
-### Tahapan Alur Kerja:
-1. **Push Code**: Developer melakukan push code ke branch `main`.
-2. **Trigger CI**: GitHub Webhook memicu pipeline Jenkins di VPS 1 secara otomatis.
-3. **Jalankan Test**: Vitest menjalankan 52 unit/integration test dan menghitung coverage.
-4. **Analisis Kualitas & SAST**: SonarQube mengecek kualitas kode berdasarkan quality gate.
-5. **Build Container**: Docker mem-build image produksi yang ringan lewat multi-stage build.
-6. **Security Scan**: Trivy memindai layer image dan OS package untuk menemukan celah keamanan (CVE).
-7. **Push Image**: Image di-push ke Docker Hub menggunakan tag Git commit SHA yang unik.
-8. **Update GitOps**: Jenkins memperbarui tag image pada repository infrastructure & GitOps.
-9. **Argo CD Sync**: Argo CD mendeteksi perubahan manifest dan melakukan sync otomatis ke cluster K3s.
-10. **Monitoring**: Prometheus menarik metrik performa dan Grafana menampilkan dashboard kesehatan pod/node.
+### Tahapan Pipeline
+1. **Checkout**: Mengambil source code melalui `checkout scm`.
+2. **Install Dependencies**: Menjalankan `npm ci` di dalam container Docker agent `node:24-alpine3.22`.
+3. **Test & Coverage**: Menjalankan `npm run test:coverage` (Vitest dengan provider `v8`) dan menghasilkan `coverage/lcov.info`.
+4. **Build**: Melakukan kompilasi TypeScript dan bundling aplikasi (`tsc && vite build`).
+5. **SonarQube Analysis & Quality Gate**: Menjalankan `sonar-scanner` (berdasarkan `sonar-project.properties`) dan menunggu hasil Quality Gate (`abortPipeline: true`).
+6. **Docker Build**: Membangun image `linux/amd64` dengan tag `devsecops-minesweeper:${BUILD_NUMBER}`.
+7. **Trivy Scan**: Memindai kerentanan `HIGH,CRITICAL` pada image menggunakan `--exit-code 0` (mode informatif).
+8. **Push Docker Hub**: Mempublikasikan `docker.io/<username>/devsecops-minesweeper:${BUILD_NUMBER}` dan `:latest` menggunakan credential `dockerhub-credentials`.
+9. **Test Infrastructure SSH & Update Infrastructure Repository**: Memverifikasi akses SSH (`github-infrastructure-ssh`), memperbarui image tag pada `kubernetes/minesweeper/deployment.yaml`, lalu commit dan push ke branch `main` di `devsecops-minesweeper-infrastructure`.
+10. **Argo CD Sync**: Argo CD otomatis menyinkronkan image terbaru ke namespace `minesweeper`, yang terekspos melalui Traefik Ingress pada `minesweeper.cycylearninglab.com`.
 
 ---
 
-## 🗺️ Tahapan Implementasi Project
+## 🐳 Containerization & Nginx (`Dockerfile`)
 
-| Level | Area | Tools | Deskripsi |
-| :---: | :--- | :--- | :--- |
-| **0** | **Infrastructure as Code** | Terraform + Ansible | Otomatisasi setup VPS, konfigurasi SSH, dan bootstrap node cluster K3s |
-| **1** | **Containerization** | Docker + Nginx Alpine | Multi-stage build (Node 24 builder → Nginx runtime) dengan routing SPA |
-| **2** | **Container Registry** | Docker Hub | Registry image terpusat menggunakan tag Git commit SHA |
-| **3** | **CI Pipeline** | Jenkins + Webhook | Pipeline otomatis untuk test, build, dan packaging container |
-| **4** | **DevSecOps** | SonarQube + Trivy | Analisis kode statis (SAST) dan scanning kerentanan container |
-| **5** | **Kubernetes** | K3s + Ingress Nginx | Manifest deklaratif Deployment, Service, Ingress rules, dan resource limits |
-| **6** | **GitOps** | Argo CD | Sinkronisasi otomatis dari repo GitOps dengan self-healing |
-| **7** | **Monitoring** | Prometheus + Grafana | Node Exporter, telemetri cluster, dan dashboard metrik aplikasi |
+Aplikasi dikemas menggunakan **multi-stage Docker build**:
+- **Builder Stage (`node:24-alpine3.22`)**: Menginstal dependency dengan `npm ci` dan menjalankan `npm run build` untuk menghasilkan `/app/dist`.
+- **Runtime Stage (`nginx:stable-alpine`)**: Hanya menyalin hasil build statis dan [nginx/default.conf](./nginx/default.conf), memvalidasi konfigurasi dengan `nginx -t`, dan mengekspos port `80`.
+- **Aturan SPA & Caching**:
+  - `try_files $uri $uri/ /index.html;` menangani client-side routing.
+  - `/assets/` menggunakan `expires 1y` dan `Cache-Control "public, immutable"`.
+  - `/index.html` menggunakan `Cache-Control "no-cache"` agar versi terbaru langsung dimuat setelah deployment.
 
 ---
 
-## 🐳 Setup Container & Web Server
+## 🎮 Fitur Aplikasi Frontend
 
-Aplikasi ini dikontainerisasi menggunakan multi-stage Docker build berbasis Nginx Alpine:
-
-- **Ukuran Sangat Ringkas**: Node.js dan seluruh `node_modules` hanya dipakai saat tahap build. Image produksi final hanya berukuran sekitar **~25 MB**.
-- **SPA Routing**: File [nginx/default.conf](./nginx/default.conf) menangani client-side routing dengan konfigurasi `try_files $uri $uri/ /index.html;`.
-- **HTTP Caching**: File statis di folder `/assets/` diberi cache jangka panjang (`Cache-Control: public, immutable`), sedangkan file `index.html` tidak di-cache agar user langsung menerima versi terbaru setiap ada deployment baru.
-
----
-
-## 🎮 Aplikasi Frontend: Modern Minesweeper
-
-Aplikasi yang dipakai sebagai beban kerja project ini dibuat dengan fitur modern:
-
-- 🌐 **Dua Bahasa (EN / ID)**: Tombol pemilih bahasa berbendera (🇬🇧 English / 🇮🇩 Indonesia), default English.
-- 📐 **Ukuran Grid Kustom**: Baris dan kolom fleksibel (mulai 4×4 sampai 40×40) dengan pengaturan jumlah ranjau.
-- 🎯 **Preset**: Beginner (8×8, 10 ranjau), Intermediate (16×16, 40 ranjau), Expert (16×30, 99 ranjau), dan Kustom.
-- 🛡️ **Klik Pertama Aman**: Kotak pertama yang diklik dijamin aman dan langsung membuka area awal.
-- ⚡ **Chord Action**: Double-click pada angka yang benderanya sudah pas untuk langsung membuka kotak sekitar.
-- ⏱️ **Tampilan LED Digital**: Display 3-digit klasik untuk sisa ranjau dan penghitung waktu.
-- 🔊 **Efek Suara**: Audio sintetis via Web Audio API (tanpa perlu aset audio luar) dengan tombol mute.
-- 🧪 **Unit Test Lengkap**: 52 unit dan integration test dengan Vitest dan laporan coverage.
+- 🌐 **Bilingual UI (EN / ID)**: Pengalih bahasa bawaan (🇬🇧 English / 🇮🇩 Indonesia).
+- 🎯 **Preset Kesulitan & Custom Grid**: Beginner (8×8, 10 ranjau), Intermediate (16×16, 40 ranjau), Expert (16×30, 99 ranjau), serta Custom (4×4 hingga 40×40).
+- 🛡️ **First-Click Safety**: Klik pertama dijamin aman dan membuka area awal.
+- ⚡ **Chord Action**: Klik/klik ganda pada angka yang sudah terbuka jika jumlah bendera di sekitarnya sudah sesuai.
+- ⏱️ **Counter LCD Retro & Audio**: Penghitung ranjau/waktu bergaya digital dan efek suara berbasis Web Audio API dengan tombol mute.
+- 🧪 **Automated Testing**: Unit dan integration test menggunakan Vitest, React Testing Library, serta laporan coverage `v8`.
 
 ---
 
-## 🚀 Menjalankan Project Secara Lokal
+## 🚀 Pengembangan & Pengujian Lokal
 
-### 1. Menjalankan Server Development
+### 1. Instal Dependency & Jalankan Dev Server
 ```bash
+npm ci
 npm run dev
 ```
 Buka `http://localhost:5173` di browser.
 
-### 2. Menjalankan Test & Coverage
+### 2. Jalankan Test & Coverage
 ```bash
-# Menjalankan seluruh unit test
+# Jalankan seluruh unit & integration test
 npm test
 
-# Menjalankan test dalam mode watch
+# Jalankan test dalam mode watch
 npm run test:watch
 
-# Menjalankan laporan coverage
+# Hasilkan laporan coverage (text, json, html, lcov)
 npm run test:coverage
 ```
-Buka laporan HTML coverage: `open coverage/index.html`
+Lihat laporan HTML coverage di `coverage/index.html`.
 
-### 3. Build & Jalankan Container Lokal
+### 3. Build & Jalankan Container Docker Lokal
 ```bash
-# Build image Docker
-docker build -t minesweeper:local .
+# Build image
+docker build -t devsecops-minesweeper:local .
 
-# Jalankan container
-docker run -d -p 8080:80 --name minesweeper-app minesweeper:local
+# Jalankan container di port 8080
+docker run -d -p 8080:80 --name minesweeper-app devsecops-minesweeper:local
 ```
-Buka `http://localhost:8080`.
+Buka `http://localhost:8080` di browser.
 
 ---
 
@@ -195,37 +161,24 @@ Buka `http://localhost:8080`.
 
 ```text
 devsecops-minesweeper-typescript/
-├── assets/                 # Gambar preview dan diagram
+├── assets/
+│   └── preview.png               # Screenshot preview aplikasi saat berjalan
 ├── nginx/
-│   └── default.conf        # Konfigurasi Nginx SPA routing & cache
+│   └── default.conf              # Konfigurasi Nginx production untuk SPA & cache header
 ├── src/
-│   ├── components/         # Komponen UI (Board, Cell, Header, Modals, LanguageToggle)
-│   ├── types/              # Definisi interface TypeScript
-│   ├── utils/              # Logika game, Web Audio, i18n
-│   ├── test/               # Setup Vitest dan mock Web Audio
-│   ├── __tests__/          # Rangkaian integration test
-│   ├── App.tsx             # Root component
-│   └── main.tsx            # Entry point DOM
-├── coverage/               # Laporan coverage yang di-generate
-├── Dockerfile              # Dockerfile multi-stage untuk produksi
-├── .dockerignore           # File yang diabaikan saat build Docker
-├── vite.config.ts          # Konfigurasi Vite & Vitest
-├── package.json            # Dependensi dan script npm
-├── README.md               # Dokumentasi Bahasa Inggris
-└── README.id.md            # Dokumentasi Bahasa Indonesia (File ini)
+│   ├── __tests__/                # Integration test aplikasi
+│   ├── components/               # Komponen UI (Board, Cell, Header, Modals, LanguageToggle)
+│   ├── test/                     # Setup Vitest & mock Web Audio
+│   ├── types/                    # Definisi interface TypeScript
+│   ├── utils/                    # Logika game, Web Audio, i18n
+│   ├── App.tsx                   # Komponen root React
+│   └── main.tsx                  # Entry point aplikasi
+├── .dockerignore                 # File yang dikecualikan dari Docker build context
+├── Dockerfile                    # Multi-stage build Node 24 -> Nginx Alpine
+├── Jenkinsfile                   # Declarative CI/CD & GitOps trigger pipeline
+├── package.json                  # Daftar dependency dan npm scripts
+├── sonar-project.properties      # Konfigurasi SonarQube & laporan coverage lcov
+├── vite.config.ts                # Konfigurasi Vite & Vitest
+├── README.md                     # Dokumentasi Bahasa Inggris
+└── README.id.md                  # Dokumentasi Bahasa Indonesia
 ```
-
----
-
-## 🎯 Ringkasan Teknis Komponen Project
-
-| Komponen | Implementasi Teknis |
-| :--- | :--- |
-| **Aplikasi Frontend** | SPA React 18 + TypeScript dengan 52 unit test Vitest |
-| **Container** | Image multi-stage Nginx Alpine minimalis (~25MB) tanpa build tools |
-| **CI Pipeline** | Declarative pipeline Jenkins yang dipicu otomatis oleh GitHub Webhook |
-| **Security Scan** | Quality gate SonarQube (SAST) dan scanning kerentanan container dengan Trivy |
-| **Registry Image** | Docker Hub dengan tag Git commit SHA yang unik dan immutable |
-| **GitOps** | Argo CD dengan auto-sync, deteksi drift, dan self-healing |
-| **Kubernetes** | Cluster K3s multi-node dengan routing Ingress dan pembatasan resource |
-| **Monitoring** | Pengumpulan metrik real-time Prometheus dan dashboard operasional Grafana |
